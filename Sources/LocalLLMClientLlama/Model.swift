@@ -15,17 +15,6 @@ final class Model {
         var model_params = llama_model_default_params()
 #if targetEnvironment(simulator)
         model_params.n_gpu_layers = 0
-#elseif os(iOS) || os(visionOS)
-        // On real iOS/visionOS devices, use conservative GPU offloading.
-        // Default of 999 tries to offload all layers which can exceed
-        // available unified memory and cause llama_model_load_from_file
-        // to fail silently (returns nil).
-        let physicalMemory = ProcessInfo.processInfo.physicalMemory
-        if physicalMemory >= 8 * 1024 * 1024 * 1024 { // 8GB+ (iPhone 15 Pro, etc)
-            model_params.n_gpu_layers = 999 // Full GPU offload — enough VRAM
-        } else {
-            model_params.n_gpu_layers = 0 // CPU only — safer for 6GB devices
-        }
 #endif
         model_params.use_mmap = true
 
